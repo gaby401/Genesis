@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: gaby401/artcraft-android
-          ref: af21cac42b869681f9be07c624826b66dc5921ee
+          ref: 0f348b016b9c095cff9ba78da2b7a6003e7d2ebc
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -56,10 +56,12 @@ jobs:
       - name: Build ARM64 test APK
         env:
           CARGO_PROFILE_RELEASE_LTO: 'off'
+          CARGO_PROFILE_RELEASE_DEBUG: 'false'
+          CARGO_PROFILE_RELEASE_STRIP: symbols
         run: |
           mkdir -p logs output
           set -o pipefail
-          bash build-debug.sh -earthcraft 2>&1 | tee logs/genesis.log
+          bash build.sh -earthcraft 2>&1 | tee logs/genesis.log
       - name: Verify APK
         run: |
           shopt -s nullglob
@@ -68,7 +70,9 @@ jobs:
           for apk in "${apks[@]}"; do
             unzip -tq "$apk"
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$apk"
-            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep "^package: name='com.gaby401.genesis'"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" > logs/apk-badging.txt
+            cat logs/apk-badging.txt
+            grep "^package: name='com.gaby401.genesis'" logs/apk-badging.txt
           done
       - uses: actions/upload-artifact@v4
         with:
