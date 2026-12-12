@@ -41,9 +41,13 @@ jobs:
         with:
           targets: aarch64-linux-android
       - run: cargo install cargo-ndk --locked
+      - name: Install Android SDK command-line tools
+        uses: android-actions/setup-android@v3
       - name: Setup Android
         run: |
-          sdkmanager "ndk;27.2.12479018" "build-tools;35.0.0" "platforms;android-35"
+          sdkmanager --install "ndk;27.2.12479018" "build-tools;35.0.0" "platforms;android-35"
+          test -d "$ANDROID_HOME/ndk/27.2.12479018"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
           echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
           echo "ARTCRAFT_BUILD_TOOLS_VERSION=35.0.0" >> "$GITHUB_ENV"
